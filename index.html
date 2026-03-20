@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จำลองข้อสอบสภาการพยาบาลผู้สูงอายุ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: #f1f5f9;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        .slide-container {
+            width: 100%;
+            max-width: 500px;
+            height: 100%;
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+        }
+        @media (min-width: 500px) {
+            .slide-container {
+                height: 95vh;
+                border-radius: 24px;
+                border: 1px solid #e2e8f0;
+            }
+        }
+        
+        .choice-btn {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .selected-choice {
+            background-color: #e0e7ff !important;
+            border-color: #6366f1 !important;
+            color: #3730a3 !important;
+        }
+        .selected-choice-mark {
+            background-color: #6366f1 !important;
+            border-color: #6366f1 !important;
+            color: white !important;
+        }
+
+        .correct {
+            background-color: #ecfdf5 !important;
+            border-color: #10b981 !important;
+            color: #064e3b !important;
+        }
+        .wrong {
+            background-color: #fef2f2 !important;
+            border-color: #ef4444 !important;
+            color: #7f1d1d !important;
+        }
+        .correct-mark { background-color: #10b981 !important; color: white !important; border-color: #10b981 !important; }
+        .wrong-mark { background-color: #ef4444 !important; color: white !important; border-color: #ef4444 !important; }
+        
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .logo-container {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 4px solid #eef2ff;
+            margin: 0 auto 1.5rem;
+            background-color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+        .copyright-text {
+            font-size: 11px;
+            color: #94a3b8;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="slide-container">
+        <!-- Header -->
+        <div id="quiz-header" class="hidden bg-indigo-600 text-white px-6 py-4 shadow-md z-20 shrink-0">
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h1 class="text-lg font-bold text-white">วิเคราะห์สภาฯ การพยาบาลผู้สูงอายุ</h1>
+                    <div class="flex items-center gap-2 mt-1">
+                        <span class="bg-indigo-500 text-[10px] px-2 py-0.5 rounded-full border border-indigo-400 flex items-center gap-1 text-white">
+                            <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            <span id="timer-display">00:00</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="bg-indigo-700 px-3 py-1 rounded-full text-sm font-bold border border-indigo-500 text-white">
+                    <span id="current-q">1</span> / <span id="total-q">0</span>
+                </div>
+            </div>
+            <div class="w-full bg-indigo-800/30 h-1.5 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-indigo-200 h-full transition-all duration-300" style="width: 2.5%"></div>
+            </div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto custom-scroll p-4 bg-slate-50 flex flex-col" id="content-area">
+            
+            <!-- หน้าแรก (Start Screen) -->
+            <div id="start-screen" class="relative flex-1 flex flex-col items-center justify-center text-center p-6 fade-in">
+                <div class="logo-container">
+                    <img id="main-logo" src="https://lh3.googleusercontent.com/pw/AP1GczOhXkW4oWwrsLnG0l496-ZmoL2P8kBT3KJ4xIbToTSMaA__Sz5x0L1x3mu0_ppAq74cXYnGlUO9KxYqKxh2YEstUaCZM1hoKHiUULQ6y2e7LvOQE1gyznDaU0Qptj5oSLdfbV7-FOWTpnbRUrpCeNrmMQ=w915-h915-s-no-gm?authuser=0" alt="Logo" class="w-full h-full object-cover" 
+                         onerror="this.src='https://cdn-icons-png.flaticon.com/512/3844/3844621.png';">
+                </div>
+
+                <h2 class="text-xs font-bold text-indigo-600 uppercase tracking-widest mb-1">Gerontological Nursing</h2>
+                <h1 class="text-2xl font-extrabold text-slate-800 mb-1 leading-tight tracking-tight">
+                    จำลองข้อสอบสภา<br>การพยาบาลผู้สูงอายุ
+                </h1>
+                <span class="text-indigo-500 text-lg font-bold mb-2">(ครอบคลุม Test Blueprint)</span>
+                
+                <p class="text-slate-600 font-medium mb-8 text-lg mt-2">
+                    <span class="block text-indigo-500 font-bold mb-1">(สุ่มโจทย์)</span>
+                    <span id="display-total-q">จำนวน 20 ข้อ</span>
+                </p>
+                
+                <button onclick="startQuiz()" class="w-full max-w-[280px] py-4 bg-indigo-600 text-white font-bold rounded-2xl hover:bg-indigo-700 transition-all shadow-xl shadow-indigo-100 flex items-center justify-center gap-3 group mb-12">
+                    เริ่มทำข้อสอบ
+                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                </button>
+
+                <div class="mt-auto pb-4 flex flex-col items-center gap-2">
+                    <div class="bg-indigo-50 px-6 py-2.5 rounded-full border border-indigo-100 shadow-sm">
+                        <span class="text-sm font-bold text-indigo-800 tracking-wide">การพยาบาลเม่นหนาม</span>
+                    </div>
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม่นหนาม</span>
+                </div>
+            </div>
+
+            <!-- หน้าสรุปคะแนน (Result Screen) -->
+            <div id="result-screen" class="hidden fade-in py-6 flex-1 flex flex-col text-center">
+                <div class="text-center mb-8">
+                    <div class="w-40 h-40 mx-auto mb-4 drop-shadow-md">
+                        <img id="result-image" src="" alt="Result" class="w-full h-full object-contain">
+                    </div>
+                    <h2 id="result-title" class="text-2xl font-bold text-slate-800 tracking-tight text-center">ส่งข้อสอบเรียบร้อย!</h2>
+                    <p class="text-slate-500 font-light text-center mt-1">สรุปผลการประเมินของคุณ</p>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-8 text-center">
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="block text-3xl font-bold text-indigo-600" id="result-score">0 / 20</span>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">คะแนนที่ได้</span>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                        <span class="block text-3xl font-bold text-blue-600" id="result-time">00:00</span>
+                        <span class="text-xs text-slate-400 font-semibold uppercase tracking-wider">เวลาที่ใช้</span>
+                    </div>
+                </div>
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-6 mb-8 text-center">
+                    <span class="block text-sm text-indigo-800 font-medium mb-1">ร้อยละของคุณ</span>
+                    <span class="text-4xl font-black text-indigo-700" id="result-percent">0%</span>
+                </div>
+                <div class="space-y-3 mb-10">
+                    <button onclick="viewReview()" class="w-full py-4 bg-white border border-indigo-600 text-indigo-600 font-bold rounded-xl hover:bg-indigo-50 transition-colors shadow-sm border-2">ตรวจสอบเฉลยละเอียด</button>
+                    <button onclick="resetQuiz()" class="w-full py-4 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-all shadow-lg font-bold">กลับหน้าแรก</button>
+                </div>
+                <div class="mt-auto text-center pb-2">
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม่นหนาม</span>
+                </div>
+            </div>
+
+            <!-- Quiz View -->
+            <div id="question-view" class="hidden flex-1 flex flex-col">
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mb-4 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1.5 h-full bg-indigo-500"></div>
+                    <span class="text-indigo-600 font-bold text-xs block mb-2 uppercase tracking-widest tracking-tighter" id="question-mode-title">คำถาม</span>
+                    <p id="question-text" class="text-lg text-slate-800 font-medium leading-relaxed"></p>
+                </div>
+
+                <div class="space-y-3 mb-6" id="choices-container"></div>
+
+                <!-- Explanation Box (แสดงเฉพาะตอนทบทวนคำตอบ) -->
+                <div id="explanation-box" class="hidden fade-in mb-6">
+                    <div id="explanation-content" class="text-slate-700 text-[14px] leading-relaxed"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-600 font-medium flex items-center justify-center gap-2 shadow-sm transition-colors hover:bg-slate-50">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        ย้อนกลับ
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold flex items-center justify-center gap-2 shadow-md transition-all hover:bg-indigo-700">
+                        <span id="next-text">ถัดไป</span>
+                        <svg id="next-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+
+                 <div class="mb-4">
+                    <select id="jump-select" onchange="jumpToQuestion(this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl text-sm text-slate-600 bg-white shadow-sm outline-none"></select>
+                </div>
+                
+                <div class="text-center pb-2">
+                    <span class="copyright-text">© ลิขสิทธิ์ของการพยาบาลเม่นหนาม</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ข้อมูลข้อสอบวิชาการพยาบาลผู้สูงอายุ จำนวน 20 ข้อ
+        var allQuestions = [
+            {
+                id: 1,
+                q: "(หัวข้อ 1. มโนทัศน์และนโยบายเกี่ยวกับผู้สูงอายุ) สถานการณ์: ปัจจุบันประเทศไทยก้าวเข้าสู่สังคมผู้สูงอายุระดับสุดยอด (Super-aged society) พยาบาลชุมชนลงพื้นที่เยี่ยมบ้านพบว่าผู้สูงอายุส่วนใหญ่เป็นกลุ่ม \"ติดบ้าน\" มีภาวะพึ่งพิงเล็กน้อย และเริ่มมีภาวะซึมเศร้าจากการขาดรายได้ ตามแผนพัฒนาผู้สูงอายุแห่งชาติและแนวคิดพฤฒพลัง (Active Aging) การพยาบาลในข้อใดสอดคล้องกับเป้าหมายหลักมากที่สุดเป็นอันดับแรก?",
+                choices: [
+                    "ประสานงานหน่วยงานท้องถิ่นเพื่อขอเพิ่มเบี้ยยังชีพและสวัสดิการสังคมให้ครอบคลุม",
+                    "จัดตั้งคลินิกผู้สูงอายุในชุมชนเพื่อตรวจสุขภาพเชิงรุก (Proactive screening) ทุก 1 เดือน",
+                    "ส่งเสริมให้ผู้สูงอายุรวมกลุ่มทำกิจกรรมสร้างรายได้จากงานฝีมือและถ่ายทอดภูมิปัญญาท้องถิ่น",
+                    "จัดอบรมอาสาสมัครดูแลผู้สูงอายุที่บ้าน (Caregiver) เพื่อลดภาระของครอบครัว"
+                ],
+                ans: 3,
+                correct_exp: "แนวคิดพฤฒพลัง (Active Aging) ของ WHO และแผนพัฒนาฯ เน้น 3 เสาหลักคือ สุขภาพ (Health) การมีส่วนร่วม (Participation) และความมั่นคง (Security) การรวมกลุ่มทำกิจกรรมสร้างรายได้ตอบโจทย์ทั้งการมีส่วนร่วมทางสังคม ลดซึมเศร้า และสร้างความมั่นคงทางรายได้",
+                wrong_exp: "ข้อ ก. เป็นการตั้งรับ (Passive) พึ่งพาสวัสดิการ ข้อ ข. เน้นแค่ด้านสุขภาพด้านเดียว ข้อ ง. เหมาะสำหรับกลุ่ม \"ติดเตียง\" ที่มีภาวะพึ่งพิงสูง",
+                trick: "Active Aging = H-P-S (Health สุขภาพดี, Participation มีส่วนร่วมสังคม, Security มั่นคงปลอดภัย) ไม่อยู่เฉย สร้างคุณค่า!",
+                flip_trick: "หากโจทย์เปลี่ยนเป็นผู้สูงอายุ \"ติดเตียง\" คำตอบจะเปลี่ยนเป็น ข้อ ง. (การจัดหา Caregiver) เพื่อเน้นระบบบริการสุขภาพและสังคม (Long-term care)"
+            },
+            {
+                id: 2,
+                q: "ผู้ป่วยชายอายุ 85 ปี ได้รับการวินิจฉัยว่าเป็นโรคหลอดเลือดสมองตีบ (Ischemic stroke) มีภาวะกลืนลำบาก (Dysphagia) แพทย์พิจารณาใส่สายยางให้อาหาร (Nasogastric tube) แต่ผู้ป่วยมีสติสัมปชัญญะดี (Intact cognition) และปฏิเสธการใส่สายยางอย่างเด็ดขาด บุตรสาวกังวลว่าบิดาจะขาดสารอาหารจึงขอร้องให้พยาบาลผูกยึด (Physical restraint) และใส่สายยาง การปฏิบัติของพยาบาลในข้อใดเหมาะสมที่สุดตามหลักจริยธรรม?",
+                choices: [
+                    "อธิบายให้ผู้ป่วยเข้าใจถึงผลเสียของการขาดสารอาหาร และใส่สายยางตามความต้องการของบุตรเพื่อประโยชน์สูงสุด",
+                    "ประเมินความสามารถในการตัดสินใจของผู้ป่วยอีกครั้ง หากปกติให้ร่วมปรึกษาหาทางเลือกอื่นกับแพทย์และครอบครัว",
+                    "ปฏิบัติตามความต้องการของผู้ป่วยโดยยึดหลักความเป็นอิสระ (Autonomy) และให้บุตรเซ็นชื่อรับทราบโดยไม่ต้องทำอะไรเพิ่ม",
+                    "ปฏิเสธการใส่สายยางและให้บุตรสาวลงนามปฏิเสธการรักษาเพื่อป้องกันการฟ้องร้องทางกฎหมาย"
+                ],
+                ans: 2,
+                correct_exp: "ผู้ป่วยที่รู้เรื่องดีมีสิทธิในการตัดสินใจ (Autonomy) แต่พยาบาลต้องทำหน้าที่ผู้พิทักษ์สิทธิ (Advocacy) และยึดหลักการทำประโยชน์ (Beneficence) โดยการประเมินความเข้าใจ ประนีประนอม และหาทางเลือกอื่น เช่น การปรับลักษณะอาหาร (Modified diet) หรือฝึกกลืน",
+                wrong_exp: "ข้อ ก. ละเมิด Autonomy และเกิดการบังคับ (Battery) ข้อ ค. และ ง. เป็นการทอดทิ้ง (Abandonment) ไม่ได้พยายามหาทางเลือกในการดูแลรักษา",
+                trick: "สติปัญญาดี = มีสิทธิเลือก (Autonomy) + พยาบาลต้องพิทักษ์สิทธิ (Advocacy) หาทางออกร่วมกัน ไม่ใช่ปล่อยปละละเลย!",
+                flip_trick: "หากโจทย์ระบุว่าผู้ป่วย \"สับสน/สมองเสื่อมรุนแรง” สิทธิการตัดสินใจจะตกอยู่กับญาติ (Surrogate decision maker) ตามหลัก Beneficence"
+            },
+            {
+                id: 3,
+                q: "ผู้ป่วยหญิงอายุ 70 ปี มาตรวจสุขภาพประจำปี ผลทางห้องปฏิบัติการ (Lab) พบ Total Cholesterol 260 mg/dL, LDL 180 mg/dL, HDL 35 mg/dL มีประวัติชอบรับประทานอาหารปิ้งย่างและของทอด พยาบาลให้คำแนะนำเกี่ยวกับการรับประทานอาหารที่มีสารต้านอนุมูลอิสระ (Antioxidants) สูง คำแนะนำนี้สอดคล้องกับทฤษฎีความสูงอายุเชิงชีวภาพในข้อใด และการพยาบาลใดเหมาะสมที่สุด?",
+                choices: [
+                    "Cross-linkage theory; แนะนำให้ลดการบริโภคคาร์โบไฮเดรตเชิงเดี่ยวและน้ำตาลทราย",
+                    "Free-radical theory; แนะนำให้รับประทานผลไม้หลากสี เช่น เบอร์รี่ แครอท มะเขือเทศ",
+                    "Wear and tear theory; แนะนำให้ลดการออกกำลังกายที่ลงน้ำหนักบริเวณข้อต่อ",
+                    "Accumulative theory; แนะนำให้ดื่มน้ำอย่างน้อยวันละ 2-3 ลิตรเพื่อขับของเสีย"
+                ],
+                ans: 2,
+                correct_exp: "ทฤษฎีอนุมูลอิสระ (Free-radical theory) เชื่อว่าความแก่เกิดจากการสะสมของอนุมูลอิสระที่ทำลายเซลล์ (มักมาจากของทอด ปิ้งย่าง ควันบุหรี่) การให้ Antioxidants (วิตามิน C, E, Beta-carotene จากผลไม้หลากสี) จะช่วยต้านกระบวนการนี้",
+                wrong_exp: "ข้อ ก. Cross-linkage เกี่ยวกับการเกาะติดกันของโปรตีนและน้ำตาล (Glycation) ทำให้เนื้อเยื่อแข็ง ขาดความยืดหยุ่น ข้อ ค. Wear and tear คือการสึกหรอจากการใช้งาน (เช่น ข้อเข่าเสื่อม) ข้อ ง. Accumulative คือการสะสมของเสีย (Lipofuscin) ในเซลล์",
+                trick: "อนุมูลอิสระ (Free-radical) = ตัวร้ายทำลายเซลล์ (ปิ้งย่าง ทอด) -> ต้องสู้ด้วย ฮีโร่ Antioxidant (วิตามิน ผลไม้หลากสี)!",
+                flip_trick: "หากโจทย์ถามถึงผู้ป่วยที่ผิวหนังเหี่ยวย่น หลอดเลือดแข็งตัวขาดความยืดหยุ่น ต้องตอบทฤษฎี Cross-linkage theory"
+            },
+            {
+                id: 4,
+                q: "ผู้ป่วยชายอายุ 75 ปี อดีตข้าราชการระดับสูง มักบ่นกับพยาบาลว่า \"ชีวิตที่ผ่านมาทำแต่งาน พอเกษียณมาก็เป็นแค่คนแก่ไร้ค่า ลูกหลานก็ไม่สนใจ ตอนนี้รู้สึกสิ้นหวังและเสียดายเวลา\" ผู้ป่วยมีสีหน้าเศร้าหมอง ตามทฤษฎีพัฒนาการของอีริคสัน (Erickson's Developmental theory) ผู้ป่วยรายนี้อยู่ในภาวะใด และการพยาบาลในข้อใดเหมาะสมที่สุดอันดับแรก?",
+                choices: [
+                    "Ego differentiation vs Work-role preoccupation; กระตุ้นให้เข้าร่วมชมรมข้าราชการบำนาญเพื่อหาบทบาทใหม่",
+                    "Integrity vs Despair; ส่งเสริมให้ผู้ป่วยเล่าเรื่องราวความสำเร็จในอดีต (Life review therapy)",
+                    "Disengagement theory; อนุญาตให้ผู้ป่วยแยกตัวตามความต้องการเพื่อความสงบทางจิตใจ",
+                    "Gerotranscendence theory; จัดสิ่งแวดล้อมให้เงียบสงบเพื่อสนับสนุนการทบทวนสัจธรรมชีวิต"
+                ],
+                ans: 2,
+                correct_exp: "ตามทฤษฎีของ Erickson วัยสูงอายุอยู่ในขั้น ความมั่นคงสมบูรณ์ในชีวิต vs ความสิ้นหวัง (Ego Integrity vs Despair) ผู้ป่วยรายนี้รู้สึก \"สิ้นหวัง ไร้ค่า\" การพยาบาลที่ดีที่สุดคือ Life review หรือ Reminiscence therapy เพื่อให้เขาตระหนักถึงคุณค่าและความสำเร็จที่ผ่านมา",
+                wrong_exp: "ข้อ ก. เป็นทฤษฎีของ Peck (ขยายความจาก Erickson) ข้อ ค. ทฤษฎีการแยกตัว (Disengagement) ไม่ใช่วิธีแก้ปัญหาความสิ้นหวัง ข้อ ง. ทฤษฎีความก้าวล่วง (Gerotranscendence) คือการปล่อยวางเรื่องทางโลก เข้าใจสัจธรรม ซึ่งผู้ป่วยรายนี้ยังทำไม่ได้",
+                trick: "Erickson วัยชรา = ยอมรับอดีตได้คือ Integrity (ภูมิใจ) / ถ้ารู้สึกเสียดายเวลาคือ Despair (สิ้นหวัง) -> แก้ด้วยการเล่าความหลัง (Life review)!",
+                flip_trick: "หากโจทย์ให้พฤติกรรมผู้สูงอายุที่ชอบเข้าวัดทำบุญ ไม่ยึดติดวัตถุ ไม่กลัวตาย จะตรงกับทฤษฎี Gerotranscendence (ความก้าวล่วงในวัยชรา)"
+            },
+            {
+                id: 5,
+                q: "ผู้ป่วยหญิงอายุ 82 ปี เข้ารับการรักษาด้วยภาวะติดเชื้อทางเดินปัสสาวะ (UTI) ผล Lab พบ BUN 35 mg/dL, Creatinine 1.8 mg/dL, eGFR 40 mL/min/1.73m2 พยาบาลสังเกตพบว่าผู้ป่วยมีอาการซึมลง สับสนเล็กน้อย (Mild confusion) การเปลี่ยนแปลงทางสรีรวิทยาของผู้สูงอายุในข้อใดที่อธิบายความเสี่ยงต่อภาวะนี้ (ยาคั่ง/พิษจากยา) ได้ดีที่สุด และการพยาบาลใดสำคัญที่สุด?",
+                choices: [
+                    "ความยืดหยุ่นของกระเพาะปัสสาวะลดลง; แนะนำให้ผู้ป่วยฝึกขมิบกล้ามเนื้ออุ้งเชิงกราน (Kegel exercise)",
+                    "การลดลงของจำนวนเนฟรอน (Nephron) และอัตราการกรองของไต; เฝ้าระวังผลข้างเคียงของยาขับออกทางไตและติดตาม Intake/Output",
+                    "การซึมผ่านของแนวกั้นสมอง (Blood-Brain Barrier) เพิ่มขึ้น; จัดสิ่งแวดล้อมให้ปลอดภัยเพื่อป้องกันการพลัดตกหกล้ม",
+                    "การลดลงของการตอบสนองของระบบภูมิคุ้มกัน (Immunosenescence); ดูแลความสะอาดของอวัยวะสืบพันธุ์อย่างเคร่งครัด"
+                ],
+                ans: 2,
+                correct_exp: "ผู้สูงอายุมีจำนวน Nephron และ eGFR ลดลง (ไตเสื่อมตามวัย) ทำให้การขับยาออกทางไตลดลง (Decreased renal clearance) ยาจึงคั่งในร่างกาย เกิดพิษได้ง่าย (เช่น ซึม สับสน) การพยาบาลที่สำคัญคือเฝ้าระวังระดับยา ผลข้างเคียง และดูแลสารน้ำ (I/O)",
+                wrong_exp: "ข้อ ก. และ ง. เป็นการเปลี่ยนแปลงจริง แต่ไม่ใช่อธิบายเรื่อง \"ซึมลง สับสน จากพิษของยา/ของเสียคั่ง\" ข้อ ค. ไม่อธิบายผล Lab eGFR ที่ลดลง",
+                trick: "ไตคนแก่ = เครื่องกรองน้ำเก่า (Nephron ลด, eGFR ตก) -> ขับยาช้า ยาคั่งง่าย -> ระวังพิษจากยา (Toxicity) โดยเฉพาะยาปฏิชีวนะ!",
+                flip_trick: "หากโจทย์ถามเรื่องการเผาผลาญยา (Metabolism) ที่ทำให้ยาคั่ง ต้องตอบการเปลี่ยนแปลงของตับ (Liver blood flow และ Hepatic enzyme ลดลง)"
+            },
+            {
+                id: 6,
+                q: "พยาบาลเยี่ยมบ้านประเมินผู้สูงอายุชายอายุ 78 ปี พบข้อมูลดังนี้: ผู้ป่วยสามารถรับประทานอาหารและล้างหน้าแปรงฟันได้เอง กลั้นอุจจาระและปัสสาวะได้ปกติ แต่ต้องมีคนช่วยในการอาบน้ำ สวมใส่เสื้อผ้า และการเคลื่อนย้ายจากเตียงไปเก้าอี้ (ลุกนั่งต้องมีคนพยุง) เดินราบในบ้านได้ระยะสั้นๆ โดยใช้ Walker แต่ขึ้นลงบันไดไม่ได้ เมื่อพยาบาลทดสอบให้ผู้ป่วยลุกยืนจากเก้าอี้ เดินไปข้างหน้า 3 เมตร แล้วหมุนตัวเดินกลับมานั่งที่เก้าอี้ตัวเดิม พบว่าผู้ป่วยใช้เวลาในการทดสอบไปทั้งหมด 16 วินาที จากข้อมูลดังกล่าว การแปลผลภาวะสุขภาพและการจัดลำดับความสำคัญของการพยาบาลในข้อใดถูกต้องและเหมาะสมที่สุด?",
+                choices: [
+                    "กลุ่มติดเตียง (พึ่งพิงรุนแรง) และมีความเสี่ยงหกล้มต่ำ; แนะนำให้ญาติทำกายภาพบำบัดบนเตียง (Passive ROM) เป็นหลักเพื่อป้องกันข้อติด",
+                    "กลุ่มติดบ้าน (พึ่งพิงปานกลาง) และมีความเสี่ยงหกล้มสูง; จัดให้มีผู้ดูแลช่วยเหลือในกิจวัตรประจำวันที่ทำไม่ได้ และปรับสภาพแวดล้อมในบ้านเพื่อป้องกันการลื่นล้ม",
+                    "กลุ่มติดบ้าน (พึ่งพิงปานกลาง) และมีความเสี่ยงหกล้มปกติ; แนะนำให้ผู้สูงอายุออกกำลังกายแบบแอโรบิคเพื่อเพิ่มความทนทานของกล้ามเนื้อ",
+                    "กลุ่มติดสังคม (พึ่งพิงตนเองได้) และมีความเสี่ยงหกล้มสูง; แนะนำให้นอนพักบนเตียง (Bed rest) เป็นส่วนใหญ่และงดการเดินในบ้านเพื่อป้องกันการหกล้ม"
+                ],
+                ans: 2,
+                correct_exp: "การวิเคราะห์ ADL: ผู้ป่วยทำกิจวัตรพื้นฐานได้บ้าง แต่ต้องการความช่วยเหลือในกิจกรรมที่ใช้แรง ลักษณะอาการนี้ตกอยู่ในกลุ่ม พึ่งพิงปานกลาง (Moderate dependence) หรือ \"กลุ่มติดบ้าน\" การวิเคราะห์หกล้ม (TUG test): เกณฑ์ปกติคือต้องน้อยกว่าหรือเท่ากับ 12 วินาที ผู้ป่วยรายนี้ใช้เวลา 16 วินาที แปลผลว่า มีความเสี่ยงหกล้มสูง จึงต้องจัดผู้ดูแลช่วยในสิ่งที่ทำไม่ได้ (Deficit) และต้องจัดสิ่งแวดล้อมให้ปลอดภัย",
+                wrong_exp: "ข้อ ก. แปลผลกลุ่มผิด (ติดเตียงคือแทบทำอะไรเองไม่ได้เลย) และแปลผลล้มผิด ข้อ ค. แปลผลความเสี่ยงหกล้มผิด (16 วินาทีคือผิดปกติ) ข้อ ง. แปลผลกลุ่มผิด และการให้ Bed rest เป็นข้อห้ามที่ไม่ควรทำเพราะจะยิ่งทำให้กล้ามเนื้อฝ่อลีบ (Sarcopenia)",
+                trick: "วิเคราะห์กลุ่ม: ติดสังคม = เดินปร๋อ ไปวัดไปตลาดเองได้ / ติดบ้าน = เดินได้แถวๆ เตียง/ในบ้าน ทำเองได้บ้าง / ติดเตียง = นอนจมเตียง TUG Test: จำเลข 12 ไว้ให้ดี! ถ้าใช้เวลา มากกว่า 12 วินาที = เสี่ยงหกล้มล้านเปอร์เซ็นต์!",
+                flip_trick: "หากโจทย์เปลี่ยนสถานการณ์เป็น \"ผู้ป่วยนั่งรถเข็นตลอดเวลา ไม่สามารถลุกยืนได้เลย\" จะไม่สามารถทดสอบ TUG test ได้ พยาบาลจะต้องประเมินความเสี่ยงหกล้มจากปัจจัยอื่นแทน เช่น ประวัติการตกเตียง"
+            },
+            {
+                id: 7,
+                q: "ผู้ป่วยหญิงอายุ 80 ปี ระดับการศึกษาจบชั้นประถมศึกษาปีที่ 4 ญาติพามาตรวจด้วยอาการหลงลืม ถามซ้ำๆ วางของผิดที่ พยาบาลประเมินแบบทดสอบสภาพสมองเบื้องต้นฉบับภาษาไทย (TMSE) ได้คะแนน 16/30 คะแนน ผล Lab เบื้องต้น VDRL - Non-reactive, TSH - 3.5 mlU/L, Vitamin B12 - 400 pg/mL จากข้อมูลดังกล่าว การแปลผลและการพยาบาลที่เหมาะสมที่สุดคือข้อใด?",
+                choices: [
+                    "มีภาวะสมองเสื่อม (Dementia); อธิบายให้ญาติเข้าใจถึงพยาธิสภาพของโรคและกระตุ้นการรู้คิด (Cognitive stimulation)",
+                    "สภาพสมองปกติสำหรับระดับการศึกษา; แนะนำให้ญาติทำป้ายแขวนคอกันหลงทางและให้ผู้ป่วยดื่มน้ำให้เพียงพอ",
+                    "สงสัยภาวะสมองเสื่อม (Suspected Dementia); แนะนำญาติเกี่ยวกับการจัดสิ่งแวดล้อมให้ปลอดภัย และส่งต่อแพทย์เพื่อวินิจฉัยยืนยัน",
+                    "มีภาวะสับสนเฉียบพลัน (Delirium); ค้นหาสาเหตุของการติดเชื้อซ่อนเร้นและประเมินสัญญาณชีพอย่างใกล้ชิด"
+                ],
+                ans: 3,
+                correct_exp: "เกณฑ์จุดตัด (Cut-off) ของ TMSE เพื่อ \"สงสัย\" ภาวะสมองเสื่อมคือ: ไม่ได้เรียนหนังสือ ≤14, จบประถม ≤17, จบสูงกว่าประถม ≤22 ผู้ป่วยจบ ป.4 ได้ 16 คะแนน ถือว่า ≤17 (ผิดปกติ) จึง \"สงสัยภาวะสมองเสื่อม\" ผล Lab ปกติ จึงต้องส่งต่อแพทย์และดูแลความปลอดภัย",
+                wrong_exp: "ข้อ ก. พยาบาลไม่สามารถวินิจฉัยฟันธง (Diagnose) ได้จากแค่ TMSE ข้อ ข. แปลผลผิด ข้อ ง. อาการหลงลืม ถามซ้ำ เป็นอาการค่อยเป็นค่อยไป ไม่ใช่เฉียบพลัน (Delirium)",
+                trick: "TMSE จุดตัด 14 - 17 - 22 (ไม่เรียน - ประถม - สูงกว่าประถม) ต่ำกว่าหรือเท่ากับเกณฑ์ = สงสัยสมองเสื่อม (Suspected) ห้ามฟันธงเอง!",
+                flip_trick: "ถ้าผู้ป่วยมีการศึกษาระดับปริญญาตรี ได้คะแนน 20/30 จะแปลผลว่า \"ผิดปกติ (สงสัยสมองเสื่อม)\" เช่นกัน เพราะเกณฑ์ ป.ตรี คือ ≤ 22"
+            },
+            {
+                id: 8,
+                q: "ผู้สูงอายุชาย น้ำหนัก 48 กิโลกรัม ส่วนสูง 160 เซนติเมตร ผลประเมินแบบคัดกรองภาวะโภชนาการ (MNA - Screening) ได้คะแนน 7 คะแนน (จาก 14 คะแนน) เจาะเลือดพบ Serum Albumin 2.8 g/dL (ค่าปกติ 3.5-5.0 g/dL) ผู้ป่วยรับประทานอาหารได้น้อยเนื่องจากฟันปลอมหลวม พยาบาลควรให้การพยาบาลอันดับแรกอย่างไร?",
+                choices: [
+                    "BMI = 18.75 kg/m² แปลผลเสี่ยงต่อภาวะขาดสารอาหาร; แนะนำให้รับประทานอาหารอ่อน ย่อยง่าย แบ่งเป็นมื้อย่อยๆ 5-6 มื้อ",
+                    "BMI = 18.75 kg/m² แปลผลมีภาวะขาดสารอาหาร (Malnutrition); รายงานแพทย์เพื่อพิจารณาให้สารอาหารทางหลอดเลือดดำ (Parenteral nutrition)",
+                    "BMI = 18.75 kg/m² แปลผลปกติ; แนะนำให้เสริมโปรตีนจากไข่ขาววันละ 2 ฟอง เพื่อเพิ่มค่า Albumin",
+                    "BMI = 18.75 kg/m² แปลผลมีภาวะขาดสารอาหาร; ปรึกษาทันตแพทย์เพื่อปรับแก้ฟันปลอมทันที"
+                ],
+                ans: 1,
+                correct_exp: "คำนวณ BMI: 48 / (1.6 x 1.6) = 18.75 kg/m². MNA 7 คะแนน = ขาดสารอาหาร (0-7 ขาด, 8-11 เสี่ยง, 12-14 ปกติ). Albumin 2.8 = Mild to Moderate Malnutrition. ปัญหาหลักคือ \"ฟันปลอมหลวมเคี้ยวไม่ได้\" การพยาบาลอันดับแรกที่พยาบาลทำได้ทันที คือการปรับลักษณะอาหาร (Modified diet) เป็นอาหารอ่อน เคี้ยวง่าย แบ่งมื้อย่อยเพื่อให้ได้รับสารอาหารเพียงพอ",
+                wrong_exp: "ข้อ ข. รุนแรงเกินไป ลำไส้ยังทำงานได้ควรให้ Enteral ก่อน ข้อ ค. แปลผล MNA/Albumin ผิด ข้อ ง. การส่งปรึกษาทันตแพทย์เป็นสิ่งที่ต้องทำ แต่ไม่ใช่อันดับแรกในการแก้ปัญหาความหิว/ขาดสารอาหารเฉพาะหน้า",
+                trick: "BMI = kg/m² (ระวังลืมแปลง cm เป็น m). MNA เต็ม 14: <8 ขาด / 8-11 เสี่ยง / 12 ขึ้นไป ปกติ. ปัญหาปากฟัน -> ปรับลักษณะอาหาร (Soft/Blended diet) ก่อนเสมอ!",
+                flip_trick: "หากโจทย์มีระดับ Albumin ต่ำกว่า 2.5 g/dL และมีอาการบวม (Edema) อาจต้องพิจารณาแผนการให้อาหารทางการแพทย์ร่วมด้วย"
+            },
+            {
+                id: 9,
+                q: "ผู้ป่วยชายอายุ 70 ปี ไม่มีโรคประจำตัว ต้องการเริ่มต้นออกกำลังกายแบบแอโรบิคเพื่อสุขภาพ พยาบาลประเมินชีพจรขณะพัก (Resting Heart Rate: RHR) ได้ 70 ครั้ง/นาที พยาบาลต้องการกำหนดอัตราการเต้นของหัวใจเป้าหมาย (Target Heart Rate: THR) ที่ระดับความหนักปานกลาง (Moderate intensity) คือร้อยละ 60 ของ Heart Rate Reserve (HRR) ตามสูตรของ Karvonen ผู้ป่วยรายนี้ควรควบคุมอัตราชีพจรเป้าหมายให้อยู่ที่เท่าใด และควรเลือกการออกกำลังกายแบบใดจึงเหมาะสมที่สุด?",
+                choices: [
+                    "108 ครั้ง/นาที ; การวิ่งจ๊อกกิ้ง (Jogging) ต่อเนื่อง 45 นาที",
+                    "128 ครั้ง/นาที ; การเต้นแอโรบิคจังหวะเร็ว (High-impact aerobics) 30 นาที",
+                    "118 ครั้ง/นาที ; การเดินเร็ว (Brisk walking) สลับแกว่งแขน 30 นาที",
+                    "138 ครั้ง/นาที ; การว่ายน้ำต่อเนื่อง 60 นาที"
+                ],
+                ans: 3,
+                correct_exp: "สูตร Karvonen: THR = [(Max HR - RHR) x %Intensity] + RHR ; Max HR = 220 - อายุ. หา Max HR = 220 - 70 = 150. หา HRR = 150 - 70 = 80. คำนวณ THR ที่ 60% = (80 x 0.60) + 70 = 48 + 70 = 118 ครั้ง/นาที. การออกกำลังกายที่เหมาะสมคือ การเดินเร็ว, รำไทเก็ก, ว่ายน้ำเบาๆ (หลีกเลี่ยง High-impact)",
+                wrong_exp: "คำนวณตัวเลขผิด และ ข้อ ข. High-impact เสี่ยงต่อข้อเข่าเสื่อม",
+                trick: "สูตร Karvonen = (สำรอง x เปอร์เซ็นต์) + พัก [สำรอง (HRR) = Max - พัก] อย่าลืมบวกชีพจรพักกลับเข้าไปตอนท้าย!",
+                flip_trick: "โจทย์อาจให้เป้าหมาย 70% Intensity คำตอบจะเปลี่ยนเป็น (80 x 0.7) + 70 = 56 + 70 = 126 bpm."
+            },
+            {
+                id: 10,
+                q: "หญิงอายุ 65 ปี สุขภาพแข็งแรงดี มาปรึกษาพยาบาลเรื่องการฉีดวัคซีนและการปรับสภาพแวดล้อมในบ้านเพื่อเตรียมพร้อมสำหรับวัยเกษียณ ผู้ป่วยมีประวัติเคยเป็นโรคสุกใสตอนเด็ก คำแนะนำการพยาบาลข้อใดถูกต้องและเหมาะสมที่สุดสำหรับการสร้างเสริมสุขภาพในผู้สูงอายุรายนี้?",
+                choices: [
+                    "แนะนำให้ฉีดวัคซีนป้องกันไข้หวัดใหญ่ (Influenza) ทุก 1 ปี และวัคซีนป้องกันงูสวัด (Zoster) 1 ครั้ง; พร้อมแนะนำให้ทาสีพื้นบ้านและบันไดให้เป็นสีโทนเดียวกันทั้งหมดเพื่อความสบายตา",
+                    "แนะนำให้ฉีดวัคซีนป้องกันโรคปอดอักเสบ (Pneumococcal) ทุก 5 ปี และวัคซีนบาดทะยัก (Td) ทุก 10 ปี; พร้อมแนะนำให้ติดตั้งไฟส่องสว่างบริเวณทางเดินไปห้องน้ำให้เพียงพอ",
+                    "แนะนำให้ฉีดวัคซีนป้องกันงูสวัด (Zoster) 1 โดส และไข้หวัดใหญ่ทุก 1 ปี พร้อมแนะนำให้ติดเทปกันลื่นที่ขอบบันไดและเปลี่ยนมือจับประตูเป็นแบบก้านโยก (Lever handle)",
+                    "แนะนำให้ฉีดวัคซีนป้องกันโควิด-19 เข็มกระตุ้นทุก 6 เดือน พร้อมแนะนำให้ใช้พรมเช็ดเท้าแบบผ้าหนานุ่มที่ไม่มีแผ่นยางกันลื่นเพื่อซับน้ำได้ดี"
+                ],
+                ans: 3,
+                correct_exp: "วัคซีน: ผู้สูงอายุ >60 ปี ที่เคยเป็นสุกใส ควรฉีดวัคซีนงูสวัด (Zoster vaccine) เพื่อป้องกันการสะกดรอยของเชื้อ และฉีดไข้หวัดใหญ่ (Influenza) ปีละ 1 ครั้ง สิ่งแวดล้อม: การเปลี่ยนมือจับเป็น \"ก้านโยก\" ผู้สูงอายุใช้แรงกดได้ง่ายกว่าแบบลูกบิดกลม ติดเทปกันลื่นสีตัดกันที่ขอบบันไดช่วยกะระยะความลึกได้ดี",
+                wrong_exp: "ข้อ ก. การทาสีพื้นโทนเดียวกันหมดทำให้กะระยะความลึกลำบาก เสี่ยงตกบันได ข้อ ข. วัคซีนปอดอักเสบไม่ได้ฉีดทุก 5 ปีตลอดไป ข้อ ง. พรมเช็ดเท้าไม่มีแผ่นยางกันลื่น (Non-slip backing) เป็นสาเหตุหลักของการลื่นล้ม",
+                trick: "วัคซีนวัยเก๋า: หวัดใหญ่ (ทุกปี) / บาดทะยัก (ทุก 10 ปี) / ปอดบวม (อายุ 65+) / งูสวัด (อายุ 60+ เคยเป็นสุกใส). บ้านปลอดภัย: ไฟสว่าง บันไดสีตัดกัน ลูกบิดก้านโยก พรมต้องหนึบ(มียางรอง)!",
+                flip_trick: "หากผู้ป่วยมีบาดแผลสกปรกจากตะปูตำและจำประวัติวัคซีนบาดทะยักไม่ได้ ต้องพิจารณาฉีด Tdap/Td พร้อม TIG ทันที"
+            },
+            {
+                id: 11,
+                q: "ผู้ป่วยหญิงอายุ 82 ปี มีโรคประจำตัวเป็นเบาหวานและความดันโลหิตสูง ญาติพามาห้องฉุกเฉินด้วยอาการสับสนเฉียบพลัน (Acute confusion) ถามตอบไม่รู้เรื่อง ซึมลง ไม่ยอมรับประทานอาหารมา 1 วัน ประเมินสัญญาณชีพ: อุณหภูมิ (T) 36.8 °C, ชีพจร (PR) 98 ครั้ง/นาที, หายใจ (RR) 24 ครั้ง/นาที, ความดันโลหิต (BP) 110/70 mmHg เจาะเลือดพบ WBC 13,500 cell/mm³ (Neutrophil 85%) ตรวจปัสสาวะ (Urinalysis) พบ WBC 20-30/HPF, Bacteria: Many อาการของผู้ป่วยรายนี้อธิบายได้ด้วยหลักการใดในกลุ่มอาการผู้สูงอายุ (Geriatric syndromes) และการพยาบาลอันดับแรกคือข้อใด?",
+                choices: [
+                    "Multiple pathology (การมีพยาธิสภาพหลายระบบ); ดูแลให้ได้รับยาลดน้ำตาลในเลือดและยาลดความดันตามแผนการรักษาอย่างเคร่งครัด",
+                    "Atypical presentation (อาการแสดงที่ไม่ตรงไปตรงมา); จัดสิ่งแวดล้อมให้ปลอดภัย ป้องกันการพลัดตกหกล้ม และเตรียมให้ยาปฏิชีวนะตามแผนการรักษา",
+                    "Reduced body reserve (ความสำรองของร่างกายน้อยลง); ดูแลให้ออกซิเจนแคนนูลา 3 ลิตร/นาที เพื่อลดอัตราการหายใจ",
+                    "Social adversity (ปัญหาทางสังคม); ซักประวัติญาติเพิ่มเติมเกี่ยวกับการทอดทิ้งผู้สูงอายุและประเมินร่องรอยการถูกทำร้าย"
+                ],
+                ans: 2,
+                correct_exp: "ผู้สูงอายุเมื่อมีภาวะติดเชื้อ (ในที่นี้คือ UTI จากผลแลป) มักไม่มีไข้ (No fever) แต่จะแสดงอาการทางสมองแทน เช่น สับสน ซึมลง เบื่ออาหาร ซึ่งเรียกว่า อาการแสดงที่ไม่ตรงไปตรงมา (Atypical presentation) พยาบาลต้องระวังเรื่องความปลอดภัยจากการสับสน (หกล้ม) และรักษาต้นเหตุคือการติดเชื้อ",
+                wrong_exp: "ข้อ ก., ค., ง. ไม่ใช่อำนาจการอธิบายอาการ \"สับสนแต่ไม่มีไข้” ที่ชัดเจนที่สุดในบริบทของการติดเชื้อในผู้สูงอายุ",
+                trick: "ผู้สูงอายุติดเชื้อ = ไม่ไข้ ไม่ไอ ไม่หนาวสั่น แต่ \"สับสน ซึม ล้ม บ่นปวดเบ่ง\" (Atypical) เห็นคนแก่ซึมๆ สับสนเฉียบพลัน ให้สงสัย Infection (UTI/Pneumonia) ไว้ก่อน!",
+                flip_trick: "หากโจทย์ระบุว่าผู้ป่วยรับประทานยาหลายชนิดจากหลายคลินิกจนเกิดปฏิกิริยาระหว่างยา อาการนี้จะตรงกับ P - Polypharmacy ในหลักการ RAMPS"
+            },
+            {
+                id: 12,
+                q: "ผู้ป่วยชายอายุ 78 ปี มีประวัติโรคต่อมลูกหมากโต (Benign Prostatic Hyperplasia: BPH) มา 5 ปี บ่นกับพยาบาลว่า \"ปัสสาวะไม่สุด ปัสสาวะหยดเปื้อนกางเกงในบ่อยๆ โดยเฉพาะเวลาปวดมากๆ บางทีน้ำปัสสาวะก็ไหลออกมาเองโดยไม่รู้ตัว\" พยาบาลคลำพบก้อนที่ท้องน้อยเหนือหัวเหน่า (Palpable bladder) อาการดังกล่าวเข้าได้กับภาวะกลั้นปัสสาวะไม่อยู่ประเภทใด และการพยาบาลที่เหมาะสมที่สุดคือข้อใด?",
+                choices: [
+                    "Stress incontinence (กลั้นไม่ได้จากแรงดันในช่องท้องเพิ่ม); แนะนำให้ผู้ป่วยฝึกขมิบกล้ามเนื้ออุ้งเชิงกราน (Kegel exercise) วันละ 100 ครั้ง",
+                    "Urge incontinence (กลั้นไม่ได้จากความรู้สึกปวด จี้); แนะนำให้ฝึกกลั้นปัสสาวะ (Bladder training) โดยยืดระยะเวลาการเข้าห้องน้ำให้นานขึ้น",
+                    "Overflow incontinence (กลั้นไม่ได้จากปัสสาวะล้นถัง); ประเมินปริมาณปัสสาวะตกค้าง (Post-void residual) และพิจารณาสวนปัสสาวะเป็นครั้งคราว (Intermittent catheterization) ตามแผนการรักษา",
+                    "Functional incontinence (กลั้นไม่ได้จากความบกพร่องทางร่างกาย/สภาพแวดล้อม); จัดหารถเข็นนั่งขับถ่าย (Bedside commode) ไว้ข้างเตียง"
+                ],
+                ans: 3,
+                correct_exp: "ผู้ป่วย BPH จะมีทางเดินปัสสาวะอุดกั้น ทำให้ปัสสาวะออกไม่หมด คั่งค้างจนกระเพาะปัสสาวะโป่งตึง (คลำก้อนได้ที่ท้องน้อย) พอเต็มจัดน้ำก็จะล้นทะลักออกมาเอง เรียกว่า ปัสสาวะเล็ดล้น (Overflow incontinence) การพยาบาลคือต้องระบายปัสสาวะที่ค้างอยู่ออก (สวนปัสสาวะ หรือใช้ยาตามแพทย์สั่ง)",
+                wrong_exp: "ข้อ ก. Stress มักเกิดในผู้หญิงวัยทองเวลาไอ จาม หัวเราะ ข้อ ข. Urge คือปวดปุ๊บราดปั๊บ ข้อ ง. Functional คือร่างกายปกติแต่เดินไปห้องน้ำไม่ทัน (เช่น ข้อเข่าเสื่อมรุนแรง)",
+                trick: "ไอ จาม เล็ด = Stress / ปวดปุ๊บ ราดปั๊บ = Urge / ต่อมลูกหมากโต ฉี่ไม่สุด คลำเจอก้อน = Overflow / ขาเจ็บ เดินไม่ทัน = Functional",
+                flip_trick: "ถ้าโจทย์บอกว่าผู้ป่วยหญิงวัยหมดประจำเดือน ไอจามแล้วปัสสาวะเล็ด ต้องตอบ Stress incontinence และการพยาบาลคือ Kegel exercise"
+            },
+            {
+                id: 13,
+                q: "ผู้ป่วยหญิงอายุ 80 ปี มาคลินิกด้วยอาการเบื่ออาหาร น้ำหนักลด 3 กิโลกรัมใน 1 เดือน (เข้าข่าย Inanition) และบ่นว่า \"กลางคืนนอนไม่หลับเลย ตื่นมาตอนตี 2 แล้วก็ตาค้าง หลับต่อไม่ได้ พอตกบ่ายก็ง่วงจนต้องนอนหลับยาวๆ 2-3 ชั่วโมง\" การพยาบาลเพื่อส่งเสริมสุขวิทยาการนอนหลับ (Sleep hygiene) ที่เหมาะสมที่สุดคือข้อใด?",
+                choices: [
+                    "อนุญาตให้ผู้ป่วยนอนหลับพักผ่อนในช่วงกลางวันได้เต็มที่ เพื่อชดเชยการอดนอนในเวลากลางคืน",
+                    "แนะนำให้ดื่มนมอุ่นๆ หรือรับประทานกล้วยหอมก่อนนอน และจำกัดการนอนกลางวันไม่เกิน 30 นาที",
+                    "กระตุ้นให้ออกกำลังกายอย่างหนัก (Vigorous exercise) ก่อนเข้านอน 1 ชั่วโมงเพื่อให้ร่างกายเหนื่อยล้า",
+                    "แนะนำให้ญาติซื้อยานอนหลับสมุนไพรให้ผู้ป่วยรับประทาน เพื่อแก้ปัญหาทั้งอาการเบื่ออาหารและนอนไม่หลับ"
+                ],
+                ans: 2,
+                correct_exp: "การนอนกลางวันนานเกินไปจะขัดขวางวงจรการนอนหลับกลางคืน (Circadian rhythm) ผู้สูงอายุควรจำกัดการงีบหลับ (Nap) ไม่เกิน 20-30 นาทีในช่วงบ่ายต้นๆ นมอุ่นและกล้วยหอมมีกรดอะมิโน Tryptophan ช่วยให้หลับสบายขึ้น (และได้สารอาหารเพิ่ม)",
+                wrong_exp: "ข้อ ก. ยิ่งนอนกลางวันเยอะ กลางคืนยิ่งไม่หลับ ข้อ ค. การออกกำลังกายหนักก่อนนอนจะทำให้ร่างกายตื่นตัว ข้อ ง. ไม่ควรแนะนำให้ซื้อยาทานเอง (เสี่ยง Polypharmacy/Iatrogenesis)",
+                trick: "Sleep hygiene คนแก่ = งดงีบยาว (ไม่เกิน 30 นาที) / งดชา กาแฟ แอลกอฮอล์หลังบ่าย / งดออกกำลังกายหนักก่อนนอน / เตียงมีไว้นอนเท่านั้น",
+                flip_trick: "หากผู้ป่วยมีภาวะ Inanition (เบื่ออาหาร/ขาดสารอาหาร) รุนแรง พยาบาลอาจต้องประเมินสุขภาพช่องปาก (Oral cavity) หรือภาวะซึมเศร้า (Depression) ร่วมด้วย"
+            },
+            {
+                id: 14,
+                q: "ผู้ป่วยหญิงอายุ 72 ปี มีประวัติโรคข้อเข่าเสื่อม (Osteoarthritis) ซื้อยาไอบูโพรเฟน (Ibuprofen) ซึ่งเป็นกลุ่มยาต้านการอักเสบที่ไม่ใช่สเตียรอยด์ (NSAIDs) มารับประทานเองต่อเนื่อง 3 สัปดาห์ วันนี้มาโรงพยาบาลด้วยอาการหน้ามืด วิงเวียน ถ่ายอุจจาระเป็นสีดำเหลว (Melena) ความดันโลหิต 90/60 mmHg, ชีพจร 110 ครั้ง/นาที ผล Lab: Hct 25% (ค่าปกติ 36-48%) ภาวะนี้จัดอยู่ในกลุ่มอาการ Geriatric syndrome ใด และการพยาบาลอันดับแรกคือข้อใด?",
+                choices: [
+                    "Instability (ความไม่มั่นคง/หกล้ม); จัดให้นอนราบยกขาสูงและประเมิน Glasgow Coma Scale",
+                    "Immobility (ความไม่เคลื่อนไหว); แนะนำให้หยุดยาแก้ปวดและทำกายภาพบำบัดข้อเข่าแทน",
+                    "Iatrogenesis (การเกิดโรคจากการรักษา); จัดให้นอนพักบนเตียง ดูแลให้ได้รับสารน้ำทางหลอดเลือดดำตามแผนการรักษา และเฝ้าระวังภาวะช็อก",
+                    "Inanition (ภาวะทุพโภชนาการ); งดน้ำงดอาหาร (NPO) และเตรียมใส่สายยางกระเพาะอาหารเพื่อล้างกระเพาะ"
+                ],
+                ans: 3,
+                correct_exp: "อาการถ่ายดำ หน้ามืด ความดันตก (Hypovolemic shock) และ Hct ต่ำ เกิดจากภาวะเลือดออกในทางเดินอาหาร (GI Bleeding) ซึ่งเป็นผลข้างเคียงร้ายแรงจากการใช้ยา NSAIDs ถือเป็นภาวะเจ็บป่วยจากการรักษา/การใช้ยา (Iatrogenesis) การพยาบาลที่สำคัญที่สุดคือการจัดการภาวะฉุกเฉิน (ABC) โดยการให้สารน้ำ IV fluid",
+                wrong_exp: "ข้อ ก., ข., ง. วิเคราะห์กลุ่มอาการผิด และการล้างกระเพาะ (Gastric lavage) ไม่ใช่การพยาบาลอันดับแรกในภาวะช็อก",
+                trick: "Iatrogenesis = โรคแถมจากหมอ/ยา (เช่น กิน NSAIDs -> เลือดออกในกระเพาะ/ไตวาย, นอนโรงพยาบาลนาน -> แผลกดทับ/ติดเชื้อในโรงพยาบาล)",
+                flip_trick: "หากโจทย์ถามถึง Iatrogenesis จากการคาสายสวนปัสสาวะนานๆ คำตอบคือ ภาวะติดเชื้อในทางเดินปัสสาวะจากการใส่สายสวน (CAUTI)"
+            },
+            {
+                id: 15,
+                q: "ผู้ป่วยหญิงอายุ 70 ปี วัยหมดประจำเดือน แพทย์ส่งตรวจมวลกระดูก (DEXA scan) พบค่า T-score ที่กระดูกสันหลังส่วนเอว (Lumbar spine) เท่ากับ -2.8 แพทย์วินิจฉัยว่าเป็นโรคกระดูกพรุน (Osteoporosis) และสั่งจ่ายยา Alendronate (กลุ่ม Bisphosphonates) คำแนะนำการพยาบาลในการบริหารยาข้อใดถูกต้องและสำคัญที่สุดในการป้องกันภาวะแทรกซ้อน?",
+                choices: [
+                    "ให้รับประทานยาพร้อมกับนมหรือแคลเซียม เพื่อเพิ่มการดูดซึมยาเข้าสู่กระดูก",
+                    "ให้รับประทานยาก่อนอาหารเช้า 30 นาที ตอนท้องว่าง ดื่มน้ำเปล่าแก้วใหญ่ และห้ามนอนราบอย่างน้อย 30 นาที",
+                    "ให้รับประทานยาก่อนนอน เพื่อให้ยาออกฤทธิ์ซ่อมแซมกระดูกในช่วงที่ร่างกายพักผ่อน",
+                    "ให้รับประทานยาหลังอาหารทันที เพื่อลดอาการระคายเคืองกระเพาะอาหาร"
+                ],
+                ans: 2,
+                correct_exp: "ผลการตรวจ T-score -2.8 คือโรคกระดูกพรุน (Osteoporosis) ยา Alendronate มีผลข้างเคียงสำคัญคือ ระคายเคืองหลอดอาหารรุนแรง (Esophagitis) และดูดซึมได้แย่มากหากมีอาหาร หลักการให้ยาคือ: กินตอนเช้าท้องว่าง ดื่มน้ำเปล่าเยอะๆ (เต็มแก้ว) และ \"ห้ามนอนราบอย่างน้อย 30 นาที\" เพื่อป้องกันยาขย้อนกลับมาระคายเคืองหลอดอาหาร",
+                wrong_exp: "ข้อ ก. ห้ามกินพร้อมนม/แคลเซียม/ธาตุเหล็ก เพราะจะจับตัวกับยาทำให้ไม่ดูดซึม ข้อ ค. และ ง. ผิดหลักการบริหารยานี้อย่างสิ้นเชิง",
+                trick: "ยา Alendronate (ยาบำรุงกระดูก) = ตื่นปุ๊บ กินปั๊บ / น้ำเปล่าเต็มแก้ว / นั่งหลังตรง (ห้ามนอน) ครึ่งชั่วโมง / ห้ามกินพร้อมนม!",
+                flip_trick: "ถ้าผล DEXA scan T-score อยู่ที่ -1.5 แปลผลว่า ภาวะกระดูกบาง (Osteopenia) การดูแลจะเน้นการเสริมแคลเซียม วิตามินดี และการออกกำลังกายแบบลงน้ำหนัก (Weight-bearing exercise)"
+            },
+            {
+                id: 16,
+                q: "ผู้ป่วยชายอายุ 75 ปี มีโรคประจำตัวความดันโลหิตสูง รับประทานยา Enalapril และ Amlodipine ผู้ป่วยบ่นว่า \"ช่วงนี้ตื่นนอนแล้วพอลุกยืน จะรู้สึกหน้ามืด วิงเวียนเหมือนบ้านหมุน ต้องหาที่จับไว้ตลอด\" พยาบาลวัดความดันโลหิตท่านอนได้ 140/80 mmHg และหลังจากให้ผู้ป่วยลุกยืน 3 นาที วัดความดันโลหิตซ้ำได้ 115/65 mmHg ภาวะนี้คืออะไร และคำแนะนำการพยาบาลใดเหมาะสมที่สุด?",
+                choices: [
+                    "ภาวะน้ำตาลในเลือดต่ำ (Hypoglycemia); แนะนำให้ดื่มน้ำหวานหรืออมลูกอมทันทีที่ตื่นนอน",
+                    "ภาวะความดันโลหิตตกขณะเปลี่ยนอิริยาบถ (Orthostatic hypotension); แนะนำให้เปลี่ยนท่าช้าๆ โดยลุกนั่งพักที่ขอบเตียง 3-5 นาทีก่อนยืน",
+                    "ภาวะหัวใจเต้นผิดจังหวะ (Arrhythmia); แนะนำให้งดการออกกำลังกายและดื่มน้ำอุ่นมากๆ",
+                    "ภาวะหน้ามืดจากเส้นประสาทเวกัสถูกกระตุ้น (Vasovagal syncope); แนะนำให้หลีกเลี่ยงการเบ่งถ่ายอุจจาระแรงๆ"
+                ],
+                ans: 2,
+                correct_exp: "เกณฑ์การวินิจฉัย Orthostatic hypotension คือ เมื่อเปลี่ยนจากท่านอนเป็นท่ายืน (ภายใน 3 นาที) Systolic ลดลง ≥20 mmHg หรือ Diastolic ลดลง ≥10 mmHg (ในเคสนี้ Systolic ลดจาก 140 เหลือ 115 = ลด 25 mmHg) เข้าเกณฑ์พอดี มักเกิดจากยาความดันหรือความเสื่อมตามวัย การพยาบาลคือต้องสอนให้ \"เปลี่ยนท่าช้าๆ\"",
+                wrong_exp: "ข้อมูลไม่เข้าข่ายภาวะอื่นๆ และข้อ ข. เป็นวิธีแก้ปัญหาที่ตรงจุดที่สุดในการป้องกันการหกล้มจากภาวะนี้",
+                trick: "ลุกแล้วหน้ามืด = Orthostatic BP (Systolic ร่วง ≥20 หรือ Diastolic ร่วง ≥10) -> สอนคนแก่คาถา \"ค่อยๆ ลุก ค่อยๆ นั่ง หย่อนขาก่อนยืน\"",
+                flip_trick: "หากผู้ป่วยมีอาการหน้ามืดหลังรับประทานอาหารมื้อใหญ่เสร็จใหม่ๆ จะเรียกว่า Postprandial hypotension แนะนำให้แบ่งมื้ออาหารเป็นมื้อเล็กๆ และพักหลังกินข้าว"
+            },
+            {
+                id: 17,
+                q: "ผู้ป่วยชายอายุ 85 ปี เข้ารับการรักษาในโรงพยาบาลด้วยโรคปอดอักเสบ (Pneumonia) คืนที่ 2 ของการนอนโรงพยาบาล ญาติแจ้งว่าผู้ป่วยมีอาการกระสับกระส่าย เอะอะโวยวาย พยายามจะดึงสายน้ำเกลือออก บอกว่า \"มีมดแมลงไต่ตามกำแพงเต็มไปหมด\" (Visual hallucination) ทั้งที่ตอนเช้ายังพูดคุยรู้เรื่องดี อาการของผู้ป่วยเข้าได้กับภาวะใด และการพยาบาลใดเหมาะสมที่สุด?",
+                choices: [
+                    "ภาวะสมองเสื่อม (Dementia); จัดกิจกรรมกระตุ้นความจำ (Cognitive therapy) และให้ญาติคอยพูดคุยเรื่องในอดีต",
+                    "ภาวะซึมเศร้า (Depression); ประเมินความเสี่ยงในการฆ่าตัวตาย (Suicide risk) และจัดสิ่งแวดล้อมให้เงียบสงบ",
+                    "ภาวะสับสนเฉียบพลัน (Delirium); จัดสิ่งแวดล้อมให้ปลอดภัย มีแสงสว่างเพียงพอ ระบุวันเวลาสถานที่ (Reality orientation) และเฝ้าระวังภาวะพร่องออกซิเจน",
+                    "โรคจิตเภท (Schizophrenia); รายงานแพทย์เพื่อพิจารณาให้ยาระงับประสาท (Antipsychotic drugs) ทางหลอดเลือดดำทันที"
+                ],
+                ans: 3,
+                correct_exp: "ลักษณะเด่นของ Delirium คือ \"เป็นแบบเฉียบพลัน (Acute onset) อาการขึ้นๆ ลงๆ (Fluctuation) มีระดับความรู้สึกตัวเปลี่ยนแปลง และมักมีภาพหลอน (Visual hallucination)\" สาเหตุมักมาจากความเจ็บป่วยทางกาย (เช่น ปอดอักเสบ ขาดออกซิเจน) การพยาบาลต้องเน้นความปลอดภัย (ป้องกันดึงสาย) จัดแสงสว่างลดเงาสะท้อน (ลดภาพหลอน) และคอยบอกวันเวลา",
+                wrong_exp: "Dementia ค่อยเป็นค่อยไป (เรื้อรัง) ไม่ใช่เฉียบพลัน Depression คือซึมเศร้า แยกตัว Schizophrenia เป็นโรคจิตเวชที่มักเป็นตั้งแต่วัยรุ่น ไม่ใช่อยู่ๆ มาเป็นตอนอายุ 85",
+                trick: "The 3 Ds: Delirium: เฉียบพลัน เดี๋ยวดีเดี๋ยวร้าย เห็นภาพหลอน / Dementia: ค่อยๆ ลืม หลงทิศ / Depression: เศร้าหมอง แยกตัว เบื่ออาหาร",
+                flip_trick: "โจทย์อาจถามเครื่องมือที่ใช้ประเมิน Delirium คำตอบคือ CAM (Confusion Assessment Method)"
+            },
+            {
+                id: 18,
+                q: "ผู้ป่วยหญิงอายุ 76 ปี ได้รับการวินิจฉัยว่าเป็นโรคพาร์กินสัน (Parkinson's disease) มีอาการมือสั่นขณะพัก (Resting tremor) กล้ามเนื้อแข็งเกร็ง (Rigidity) และเคลื่อนไหวช้า (Bradykinesia) ผู้ป่วยได้รับยา Levodopa/Carbidopa พยาบาลควรวางแผนการดูแลด้านโภชนาการและการบริหารยาในผู้ป่วยรายนี้อย่างไรจึงจะเหมาะสมและออกฤทธิ์ได้ดีที่สุด?",
+                choices: [
+                    "ให้รับประทานยาพร้อมกับอาหารที่มีโปรตีนสูง (High protein) เพื่อลดอาการคลื่นไส้อาเจียนจากยา",
+                    "ให้รับประทานยาก่อนอาหารอย่างน้อย 30-60 นาที และหลีกเลี่ยงการรับประทานอาหารโปรตีนสูงในมื้อที่ต้องทานยา",
+                    "จัดอาหารเหลวใส (Clear liquid diet) ให้ผู้ป่วยรับประทานเพื่อป้องกันการสำลักจากกล้ามเนื้อแข็งเกร็ง",
+                    "กระตุ้นให้ผู้ป่วยรับประทานอาหารด้วยความรวดเร็ว เพื่อป้องกันความเหนื่อยล้าของกล้ามเนื้อกราม"
+                ],
+                ans: 2,
+                correct_exp: "ยา Levodopa ดูดซึมแข่งขันกับกรดอะมิโน (โปรตีน) ที่ลำไส้เล็กและแนวกั้นสมอง (Blood-Brain Barrier) หากกินพร้อมอาหารโปรตีนสูง ยาจะดูดซึมเข้าสมองได้น้อยลง ทำให้ยาไม่ออกฤทธิ์ จึงต้องกินตอนท้องว่าง (ก่อนอาหาร 30-60 นาที) หรือกินมื้อที่มีโปรตีนต่ำ",
+                wrong_exp: "ข้อ ก. ผิดหลักเภสัชวิทยาของยาตัวนี้ ข้อ ค. อาหารเหลวใส (เช่น น้ำเปล่า น้ำซุป) สำลักง่ายที่สุด! ผู้ป่วยกลืนลำบากควรได้รับอาหารกึ่งแข็งกึ่งเหลว (Semi-solid/Pureed diet) ข้นหนืดนิดนึง ข้อ ง. ต้องให้เวลากินนานๆ กินช้าๆ ป้องกันสำลัก",
+                trick: "ยาสั่น (Levodopa) \"เกลียดโปรตีน\" ต้องกินท้องว่าง! / คนแก่พาร์กินสัน \"กลัวน้ำใส\" สำลักง่าย ต้องกินของข้นหนืด (เช่น โจ๊กปั่น โยเกิร์ต พุดดิ้ง)!",
+                flip_trick: "หากโจทย์ถามการพยาบาลเพื่อป้องกันผู้ป่วยเดินแช่แข็ง (Freezing of gait) ให้สอนผู้ป่วยก้าวข้ามเส้นสมมติหรือจังหวะนับ 1-2-3"
+            },
+            {
+                id: 19,
+                q: "ผู้ป่วยชายอายุ 85 ปี มีภาวะทุพโภชนาการรุนแรง (Severe malnutrition) ผลตรวจเลือดพบ Serum Albumin 2.0 g/dL ผู้ป่วยมีประวัติโรคหัวใจสั่นพลิ้ว (Atrial Fibrillation) แพทย์สั่งจ่ายยา Warfarin (ยาต้านการแข็งตัวของเลือด) ซึ่งมีคุณสมบัติจับกับโปรตีนในเลือดสูง (Highly protein-bound drug) > 95% จากการเปลี่ยนแปลงทางเภสัชจลศาสตร์ในผู้สูงอายุรายนี้ พยาบาลควรเฝ้าระวังภาวะแทรกซ้อนในข้อใดเป็นพิเศษ?",
+                choices: [
+                    "ภาวะลิ่มเลือดอุดตันเพิ่มขึ้น (Increased thrombosis) เนื่องจากยาส่วนที่ออกฤทธิ์ถูกขับออกทางไตอย่างรวดเร็ว",
+                    "ภาวะเลือดออกง่ายหยุดยาก (Increased bleeding risk) เนื่องจากมีปริมาณยาอิสระ (Free drug) ในกระแสเลือดเพิ่มสูงขึ้น",
+                    "ระดับยาในเลือดต่ำกว่าเกณฑ์การรักษา (Subtherapeutic level) เนื่องจากไขมันในร่างกายผู้สูงอายุที่เพิ่มขึ้นไปดูดซับยาไว้",
+                    "พิษต่อตับ (Hepatotoxicity) เนื่องจากเลือดไปเลี้ยงตับลดลง ทำให้การเผาผลาญยา (Metabolism) ลดลงอย่างมาก"
+                ],
+                ans: 2,
+                correct_exp: "Warfarin เป็นยาที่ชอบจับกับ Albumin (ยานั่งรถตู้) ส่วนที่จับกับโปรตีนจะไม่ออกฤทธิ์ ส่วนที่ล่องลอยอิสระ (Free drug) ถึงจะออกฤทธิ์ ผู้ป่วยรายนี้ Albumin ต่ำมาก (โปรตีนน้อย รถตู้น้อย) ทำให้ยาไม่มีที่จับ กลายเป็น Free drug ล่องลอยในเลือดมหาศาล ยาจึงออกฤทธิ์เกินขนาด (Overdose) ทำให้เลือดออกง่าย",
+                wrong_exp: "อธิบายกลไกเภสัชจลศาสตร์ของยาที่จับกับโปรตีน (Protein binding) ผิดทั้งหมด",
+                trick: "ยาจับโปรตีนสูง (Warfarin, Phenytoin) + คนแก่อัลบูมินต่ำ (ขาดอาหาร) = ยาอิสระบานเบอะ -> ยาเป็นพิษ (Toxicity / Bleeding)!",
+                flip_trick: "การเปลี่ยนแปลงเภสัชจลศาสตร์อื่นๆ ในผู้สูงอายุ: น้ำในร่างกายน้อยลง (ยาละลายน้ำคั่ง), ไขมันมากขึ้น (ยาละลายไขมันสะสมนานขึ้น ขับออกช้า), ไตกรองลดลง (ยาขับออกช้า)"
+            },
+            {
+                id: 20,
+                q: "ผู้ป่วยหญิงอายุ 78 ปี บ่นว่ามีน้ำมูกใสและนอนไม่ค่อยหลับ บุตรสาวจึงไปซื้อยา Chlorpheniramine (CPM) ซึ่งเป็นยาแก้แพ้กลุ่ม First-generation antihistamine ให้รับประทาน 1 เม็ดก่อนนอนทุกวัน ต่อมาผู้ป่วยเริ่มมีอาการปากแห้ง คอแห้ง ปัสสาวะลำบาก (Urinary retention) และสับสนเล็กน้อย ตามเกณฑ์การใช้ยาอย่างสมเหตุผลในผู้สูงอายุ (Beers Criteria) การพยาบาลใดเหมาะสมที่สุด?",
+                choices: [
+                    "อธิบายให้บุตรสาวเข้าใจว่ายา CPM จัดเป็นยาที่เหมาะสมในผู้สูงอายุ อาการดังกล่าวเป็นเพียงผลข้างเคียงชั่วคราว ให้จิบน้ำบ่อยๆ",
+                    "แนะนำให้งดการใช้ยา CPM ทันที เนื่องจากยามีฤทธิ์ Anticholinergic สูง ซึ่งเป็นข้อห้าม/ควรหลีกเลี่ยงในผู้สูงอายุ และรายงานแพทย์",
+                    "แนะนำให้ลดขนาดยาลงครึ่งเม็ด และให้รับประทานยาร่วมกับยาระบายเพื่อป้องกันภาวะท้องผูก",
+                    "สนับสนุนให้รับประทานยาต่อไปเพื่อช่วยให้นอนหลับ แต่ให้สวนปัสสาวะเพื่อบรรเทาอาการปัสสาวะไม่ออก"
+                ],
+                ans: 2,
+                correct_exp: "ตามเกณฑ์ Beers Criteria ยาแก้แพ้กลุ่มเก่า (First-generation antihistamines เช่น CPM, Hydroxyzine) เป็น ยาที่ควรหลีกเลี่ยง (Avoid) ในผู้สูงอายุเด็ดขาด เพราะมีฤทธิ์ Anticholinergic effects รุนแรง ทำให้เกิดอาการ: ปากแห้ง ตาแห้ง ท้องผูก ปัสสาวะคั่ง สับสน ความดันตก พยาบาลต้องสั่งงดและให้ความรู้",
+                wrong_exp: "ข้อ ก. CPM ไม่ใช่ยาที่เหมาะสม ข้อ ค. และ ง. เป็นการแก้ที่ปลายเหตุ (Iatrogenesis) และยิ่งสร้างภาระ/อันตรายให้ผู้ป่วย ควรหยุดยาต้นเหตุคือวิธีที่ดีที่สุด",
+                trick: "ฤทธิ์ Anticholinergic (ยาแก้แพ้ตัวง่วง, ยาแก้ปวดเกร็งช่องท้อง) = \"ตาแห้ง ปากแห้ง ขี้แข็ง (ท้องผูก) ฉี่คั่ง สับสน\" คนแก่ห้ามกินเด็ดขาด!",
+                flip_trick: "หากโจทย์ถามถึงยาแก้ปวดที่ควรหลีกเลี่ยงในผู้สูงอายุตาม Beers criteria ให้เล็งไปที่ยากลุ่ม NSAIDs (เช่น Ibuprofen, Diclofenac) เพราะเสี่ยงต่อไตวายและเลือดออกในกระเพาะ และแนะนำให้ใช้ Paracetamol เป็น First-line therapy แทน"
+            }
+        ];
+
+        let questions = [];
+        let currentIndex = 0;
+        let answeredState = [];
+        let timerInterval = null;
+        let totalSeconds = 0;
+        let isReviewMode = false;
+
+        function startQuiz() {
+            // สุ่มโจทย์ใหม่ทุกครั้ง
+            questions = [...allQuestions].sort(() => Math.random() - 0.5);
+            answeredState = new Array(questions.length).fill(null);
+            isReviewMode = false;
+            
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            document.getElementById('question-mode-title').innerText = "คำถาม";
+            
+            totalSeconds = 0;
+            updateTimerDisplay();
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => { totalSeconds++; updateTimerDisplay(); }, 1000);
+            
+            currentIndex = 0;
+            updateJumpSelect();
+            renderQuestion(0);
+        }
+
+        function updateTimerDisplay() {
+            const min = Math.floor(totalSeconds / 60).toString().padStart(2, '0');
+            const sec = (totalSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timer-display').innerText = min + ":" + sec;
+        }
+
+        function renderQuestion(index) {
+            const q = questions[index];
+            const userAns = answeredState[index];
+            
+            document.getElementById('current-q').innerText = index + 1;
+            document.getElementById('progress-bar').style.width = ((index + 1) / questions.length * 100) + '%';
+            document.getElementById('question-text').innerText = q.q;
+            
+            const container = document.getElementById('choices-container');
+            container.innerHTML = '';
+            
+            const expBox = document.getElementById('explanation-box');
+            expBox.classList.add('hidden');
+
+            const prefixes = ['ก.', 'ข.', 'ค.', 'ง.'];
+            q.choices.forEach((cText, i) => {
+                const choiceId = i + 1;
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn w-full bg-white border border-slate-200 rounded-2xl p-4 text-left group relative shadow-sm hover:border-indigo-400 flex items-start gap-3 transition-all active:scale-[0.98]';
+                
+                const isCorrect = (q.ans === choiceId);
+                
+                if (isReviewMode) {
+                    btn.disabled = true;
+                    if (isCorrect) {
+                        btn.classList.add('correct');
+                    } else if (choiceId === userAns) {
+                        btn.classList.add('wrong');
+                    } else {
+                        btn.classList.add('opacity-50');
+                    }
+                    
+                    let markClass = isCorrect ? 'correct-mark' : (userAns === choiceId ? 'wrong-mark' : '');
+                    btn.innerHTML = '<div class="flex-shrink-0 w-8 h-8 rounded-full border border-slate-300 flex items-center justify-center text-sm font-bold text-slate-400 ' + markClass + '">' + prefixes[i] + '</div>' +
+                                    '<span class="text-slate-700 text-[15px] font-medium mt-1 leading-snug">' + cText + '</span>';
+                } else {
+                    // โหมดทำข้อสอบปกติ (สามารถเลือกแก้คำตอบได้จนกว่าจะส่ง)
+                    if (userAns === choiceId) {
+                        btn.classList.add('selected-choice');
+                    }
+                    btn.onclick = () => { answeredState[index] = choiceId; renderQuestion(index); };
+                    
+                    let markClass = userAns === choiceId ? 'selected-choice-mark' : '';
+                    btn.innerHTML = '<div class="flex-shrink-0 w-8 h-8 rounded-full border border-slate-300 flex items-center justify-center text-sm font-bold text-slate-400 ' + markClass + '">' + prefixes[i] + '</div>' +
+                                    '<span class="text-slate-700 text-[15px] font-medium mt-1 leading-snug">' + cText + '</span>';
+                }
+                
+                container.appendChild(btn);
+            });
+
+            // แสดงหน้าเฉลยเมื่ออยู่ในโหมดตรวจคำตอบ (Review Mode) ซึ่งมีครบ 4 ส่วน
+            if (isReviewMode) {
+                expBox.classList.remove('hidden');
+                
+                let expHtml = '<div class="space-y-4">' +
+                              '<div class="bg-indigo-50/80 p-4 rounded-xl border border-indigo-200 mb-2">' +
+                              '<span class="font-bold text-indigo-800 text-base">เฉลย: ' + prefixes[q.ans-1] + ' ' + q.choices[q.ans-1] + '</span>' +
+                              '</div>';
+
+                if (q.correct_exp) {
+                    expHtml += '<div class="bg-emerald-50/80 p-3.5 rounded-xl border border-emerald-200">' +
+                               '<div class="font-bold text-emerald-700 flex items-center gap-1.5 mb-1.5">' +
+                               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg> เหตุผลที่ถูกต้อง' +
+                               '</div>' +
+                               '<p class="text-slate-700 ml-5.5 leading-relaxed text-[14.5px]">' + q.correct_exp + '</p>' +
+                               '</div>';
+                }
+
+                if (q.wrong_exp) {
+                    expHtml += '<div class="bg-red-50/80 p-3.5 rounded-xl border border-red-200">' +
+                               '<div class="font-bold text-red-600 flex items-center gap-1.5 mb-1.5">' +
+                               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg> เหตุผลข้ออื่นที่ไม่ถูกต้อง' +
+                               '</div>' +
+                               '<p class="text-slate-700 ml-5.5 leading-relaxed text-[14.5px]">' + q.wrong_exp + '</p>' +
+                               '</div>';
+                }
+
+                if (q.trick) {
+                    expHtml += '<div class="bg-amber-50/80 p-3.5 rounded-xl border border-amber-200 shadow-sm">' +
+                               '<div class="font-bold text-amber-700 flex items-center gap-1.5 mb-1.5">' +
+                               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> 💡 ทริคจำ' +
+                               '</div>' +
+                               '<p class="text-slate-800 ml-5.5 font-semibold text-[14.5px] leading-relaxed">' + q.trick + '</p>' +
+                               '</div>';
+                }
+
+                if (q.flip_trick) {
+                    expHtml += '<div class="bg-purple-50/80 p-3.5 rounded-xl border border-purple-200 shadow-sm">' +
+                               '<div class="font-bold text-purple-700 flex items-center gap-1.5 mb-1.5">' +
+                               '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> 🔄 ทริคจำหากโจทย์พลิกแพลง' +
+                               '</div>' +
+                               '<p class="text-slate-800 ml-5.5 font-semibold text-[14.5px] leading-relaxed">' + q.flip_trick + '</p>' +
+                               '</div>';
+                }
+
+                expHtml += '</div>';
+                document.getElementById('explanation-content').innerHTML = expHtml;
+            }
+
+            const nextBtn = document.getElementById('next-btn');
+            const nextText = document.getElementById('next-text');
+            if (index === questions.length - 1) {
+                if(isReviewMode) {
+                    nextText.innerText = "สรุปผล";
+                    nextBtn.onclick = () => {
+                        document.getElementById('question-view').classList.add('hidden');
+                        document.getElementById('result-screen').classList.remove('hidden');
+                    };
+                    nextBtn.className = "px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-md flex items-center justify-center gap-2";
+                } else {
+                    nextText.innerText = "ส่งข้อสอบ";
+                    nextBtn.onclick = finishQuiz;
+                    nextBtn.className = "px-4 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-600 shadow-md flex items-center justify-center gap-2";
+                }
+            } else {
+                nextText.innerText = "ถัดไป";
+                nextBtn.onclick = nextQuestion;
+                nextBtn.className = "px-4 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 shadow-md flex items-center justify-center gap-2";
+            }
+
+            document.getElementById('jump-select').value = index;
+            document.getElementById('content-area').scrollTop = 0;
+        }
+
+        function nextQuestion() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(currentIndex); } }
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(currentIndex); } }
+        function jumpToQuestion(val) { if(val!=="") { currentIndex = parseInt(val); renderQuestion(currentIndex); } }
+
+        function finishQuiz() {
+            // แจ้งเตือนถ้ายังทำไม่ครบ
+            const unanswered = answeredState.filter(a => a === null).length;
+            if (unanswered > 0) {
+                if(!confirm("คุณยังไม่ได้ตอบคำถามอีก " + unanswered + " ข้อ ยืนยันที่จะส่งข้อสอบหรือไม่?")) return;
+            }
+
+            clearInterval(timerInterval);
+            document.getElementById('question-view').classList.add('hidden');
+            document.getElementById('quiz-header').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            
+            let score = 0;
+            answeredState.forEach((ans, idx) => { if(ans === questions[idx].ans) score++; });
+            
+            const percent = Math.round((score / questions.length) * 100);
+            
+            document.getElementById('result-score').innerText = score + " / " + questions.length;
+            document.getElementById('result-time').innerText = document.getElementById('timer-display').innerText;
+            document.getElementById('result-percent').innerText = percent + "%";
+
+            const resultImg = document.getElementById('result-image');
+            const resultTitle = document.getElementById('result-title');
+            
+            // แสดงภาพตามเปอร์เซ็นต์คะแนน (ผ่าน 60%)
+            if (percent >= 60) {
+                resultImg.src = "https://lh3.googleusercontent.com/pw/AP1GczPLGnh70tcB9zQnFe8i3oi8EtgYdBZX-5hMHKcPAZ_l_1S4cj0Nn3dKiqIV9iP-yeOzQbjlNN4wXlf2xf8GWTcWnrvCzQbLsyGNjTcikYW5BbOUHuiFsMvjL2q0i2_i5og9CylvBeCNFm9IyvNrqwsPhg=w628-h768-s-no-gm?authuser=0";
+                resultTitle.innerText = "ยินดีด้วย! คุณสอบผ่าน";
+                resultTitle.className = "text-2xl font-bold text-emerald-600 tracking-tight text-center";
+            } else {
+                resultImg.src = "https://lh3.googleusercontent.com/pw/AP1GczNpQOH5YWD9gm-eMDWYH8msCzYqz-R3x-s5UGikgHX25MBmzjkzoilkRN7U-35UPX2aIZCUIasWoSTaOxSEUBKaAn9n5pzezFVZnnIjRLIfuI57__YsoHpKTR8oofpoDa2HAU225AzncggyKdvZwfit3Q=w923-h768-s-no-gm?authuser=0";
+                resultTitle.innerText = "พยายามใหม่อีกนิดนะ!";
+                resultTitle.className = "text-2xl font-bold text-orange-500 tracking-tight text-center";
+            }
+        }
+
+        // โหมดตรวจคำตอบ (แสดงเฉลยและเหตุผล 4 ส่วน)
+        function viewReview() {
+            isReviewMode = true;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-header').classList.remove('hidden');
+            document.getElementById('question-view').classList.remove('hidden');
+            document.getElementById('question-mode-title').innerText = "ตรวจสอบคำตอบและคำอธิบาย";
+            currentIndex = 0; // กลับไปข้อแรกสุด
+            updateJumpSelect();
+            renderQuestion(0);
+        }
+
+        function resetQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function updateJumpSelect() {
+            const select = document.getElementById('jump-select');
+            select.innerHTML = '<option value="">-- ข้ามไปยังข้อ --</option>';
+            questions.forEach((q, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                let status = "";
+                if(isReviewMode) {
+                    status = answeredState[i] === q.ans ? "✅ " : "❌ ";
+                } else {
+                    status = answeredState[i] !== null ? "✓ " : "⏳ ";
+                }
+                opt.innerText = status + "ข้อ " + (i+1) + ": " + q.q.substring(0, 30) + "...";
+                select.appendChild(opt);
+            });
+        }
+
+        // ตั้งค่าตัวเลขทั้งหมดก่อนกดเริ่ม
+        document.getElementById('display-total-q').innerText = "จำนวน " + allQuestions.length + " ข้อ";
+        document.getElementById('total-q').innerText = allQuestions.length;
+    </script>
+</body>
+</html>
